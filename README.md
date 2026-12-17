@@ -1,38 +1,32 @@
-# RUTINKU - PWA + Cloudflare D1
+# RUTINKU v2 - pembaruan tanpa menghapus data
 
-Aplikasi kendaraan dan tagihan berbasis **Cloudflare Pages Functions + D1**, source di GitHub. Data tidak disimpan di GitHub.
+Aplikasi Cloudflare Pages + Pages Functions + Cloudflare D1 + PWA. GitHub menyimpan kode, D1 menyimpan data.
 
-## Persiapan
-1. Buat repository GitHub, unggah seluruh **isi folder proyek** ini (jangan ZIP-nya sebagai satu file).
-2. Di Cloudflare, buat D1 database bernama `rutinku-db` (menu **Workers & Pages > D1 SQL Database** atau lokasi menu D1 yang berlaku).
-3. Salin **database ID** D1 ke `wrangler.jsonc` menggantikan `GANTI_DENGAN_DATABASE_ID`.
-4. Jalankan migrasi dengan Wrangler setelah login:
+## Cara memperbarui aplikasi YANG SUDAH BERJALAN
+1. **Jangan hapus database `rutinku-db`!** Semua tabel v2 tetap menggunakan struktur awal (`vehicles`, `services`, `bills`). Tidak ada migrasi tambahan.
+2. Di repository GitHub `rutinku`, unggah/replace `public/index.html`, `public/sw.js`, `public/manifest.webmanifest`, `public/_headers`, kedua file `public/icons/*`, serta `functions/api/data.js`. Pertahankan `wrangler.jsonc` milik Anda yang punya ID D1 asli. `migrations/0001_init.sql` hanya untuk instalasi baru.
+3. Commit ke branch `main`. Cloudflare Pages yang sudah terhubung akan mengerjakan deploy otomatis. Pastikan output directory `public` dan binding D1 bernama `DB`, database `rutinku-db`.
+4. Setelah selesai, buka situs lalu lakukan refresh. Bila tampilan lama masih muncul, tutup-tab, buka ulang, atau hapus cache situs (service worker terbaru otomatis mengambil versi baru).
+5. Uji melihat data lama, mengedit 1 catatan, menandai lunas, dan mengekspor CSV.
 
-   ```sh
-   npx wrangler login
-   npx wrangler d1 migrations apply rutinku-db --remote
-   ```
+## FITUR
+- Tambah / edit / hapus kendaraan, perawatan, dan tagihan.
+- Pengingat jatuh tempo servis dan tagihan saat membuka aplikasi, jangka 3/7/14/30 hari (pengaturan disimpan di browser).
+- Status tagihan lunas, terlambat, belum lunas. Riwayat tanggal pembayaran.
+- Duplikasi tagihan untuk bulan berikutnya 1 klik (bukan penjadwalan otomatis di server).
+- Laporan pengeluaran berdasarkan bulan, pengeluaran seluruh waktu dan tagihan belum lunas.
+- Export CSV kendaraan, perawatan, tagihan agar bisa dicadangkan tiap saat.
+- PWA (Android Chrome: menu > Instal aplikasi / Tambahkan ke layar utama; tergantung browser).
 
-5. Cloudflare dashboard > Workers & Pages > Create > Pages > **Connect to Git** > pilih repo.
-6. Pengaturan build: **Framework preset None**, **Build command kosong** (jika harus diisi gunakan `echo Ready`), **Build output directory `public`**, **Root directory repo root**. Pastikan dukungan Pages Functions aktif.
-7. Periksa binding `DB` mengarah ke D1 `rutinku-db` di environment **production**. Jika wrangler.jsonc digunakan, database ID harus sesuai dan konfigurasi tersebut menjadi sumber kebenaran. Deploy ulang setelah binding diubah.
-8. Buka alamat `https://<nama-proyek>.pages.dev` lalu uji tambah kendaraan, tagihan, servis, dan reload.
-9. **WAJIB sebelum memasukkan data pribadi:** Proteksi seluruh hostname aplikasi, termasuk `/api/*`, dengan **Cloudflare Access (Zero Trust)**, misalnya autentikasi email satu orang. Tanpa Access, siapa saja dengan URL aplikasi bisa membaca atau mengubah data. Jangan menyimpan token rahasia di GitHub/frontend.
+## KEAMANAN - WAJIB
+**API versi ini tidak punya login bawaan.** Jangan memasukkan data pribadi sebelum melindungi website dan seluruh jalur API dengan Cloudflare Access. Masuk Dashboard Cloudflare > Zero Trust > Access > Applications > Add an application > Self-hosted; atur domain `rutinku.pages.dev` bila tersedia, dan kebijakan Allow hanya email Anda. Jika domain `pages.dev` tidak dapat dilindungi melalui alur Access yang tersedia bagi akun Anda, pasang custom domain yang sesuai lalu lindungi custom domain itu. Pastikan semua path termasuk `/api/*` dicakup; tes dalam jendela incognito untuk memastikan pengguna yang belum login diblokir. Matikan/batasi juga akses melalui hostname Pages lain dan preview jika dipakai. Jangan menaruh token/password di GitHub atau Javascript browser. Pengaturan Access dilakukan di akun Cloudflare, bukan dalam ZIP.
 
-## Instal di HP
-Buka situs HTTPS hasil deploy di Chrome Android > menu titik tiga > **Instal aplikasi** atau **Tambahkan ke layar utama**. Dukungan berbeda per browser. PWA dapat dibuka seperti aplikasi biasa, tetapi API D1 memerlukan koneksi internet; belum ada antrean tulis offline.
+## BATASAN
+- Data baru/mutasi butuh internet. Offline hanya dapat membuka kerangka tampilan tanpa mengirim data.
+- Pengingat **di dalam aplikasi ketika dibuka**; bukan push notification otomatis saat aplikasi tertutup.
+- Tagihan berulang tersedia melalui tombol `Bulan berikutnya` yang membuat entri baru, bukan auto-create server.
+- Data dilimit 5000 baris per jenis. Data yang lebih besar memerlukan pagination.
+- Tidak ada foto nota atau PDF; gunakan CSV untuk backup sementara.
+- Backup database D1 secara terjadwal dari Cloudflare direkomendasikan.
 
-## Struktur
-- `public/`: antarmuka + manifest + service worker + ikon.
-- `functions/api/data.js`: API CRUD ke D1.
-- `migrations/0001_init.sql`: struktur database.
-- `wrangler.jsonc`: binding Cloudflare.
-
-## Perhatian
-- Versi awal: catat servis, daftar kendaraan, tagihan, lunasi/batalkan, hapus, ringkasan dan pengingat saat membuka aplikasi.
-- Jika kendaraan dihapus, servis terkait ikut terhapus; kaitan tagihan dilepas.
-- Belum tersedia login bawaan, foto nota, tagihan berulang otomatis, edit detail, atau notifikasi push. Gunakan Cloudflare Access.
-- Perlu koneksi internet untuk menambah dan mengubah data. Backup D1 secara berkala.
-- Semua data tersimpan di Cloudflare D1 sesudah deployment dan konfigurasi benar. GitHub hanya menyimpan **kode**.
-
-Visual icon generated with Microsoft Copilot
+Visual icon generated with Microsoft Copilot.

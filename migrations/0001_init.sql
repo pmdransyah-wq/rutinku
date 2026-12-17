@@ -1,4 +1,6 @@
+-- Untuk database BARU saja. Pengguna yang D1-nya sudah berjalan tidak perlu menjalankan ulang.
 CREATE TABLE IF NOT EXISTS vehicles (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL, plate TEXT NOT NULL DEFAULT '', next_service TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS services (id INTEGER PRIMARY KEY AUTOINCREMENT, vehicle_id INTEGER NOT NULL REFERENCES vehicles(id) ON DELETE CASCADE, kind TEXT NOT NULL, service_date TEXT NOT NULL, cost INTEGER NOT NULL DEFAULT 0 CHECK(cost>=0), notes TEXT NOT NULL DEFAULT '', created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
 CREATE TABLE IF NOT EXISTS bills (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, due_date TEXT NOT NULL, amount INTEGER NOT NULL CHECK(amount>=0), is_paid INTEGER NOT NULL DEFAULT 0 CHECK(is_paid IN (0,1)), paid_date TEXT, vehicle_id INTEGER REFERENCES vehicles(id) ON DELETE SET NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP);
-CREATE INDEX IF NOT EXISTS idx_bills_due ON bills(due_date); CREATE INDEX IF NOT EXISTS idx_services_vehicle ON services(vehicle_id);
+CREATE INDEX IF NOT EXISTS idx_bills_due ON bills(due_date);
+CREATE INDEX IF NOT EXISTS idx_services_vehicle ON services(vehicle_id);
