@@ -35,4 +35,4 @@ Buka situs HTTPS hasil deploy di Chrome Android > menu titik tiga > **Instal apl
 - Perlu koneksi internet untuk menambah dan mengubah data. Backup D1 secara berkala.
 - Semua data tersimpan di Cloudflare D1 sesudah deployment dan konfigurasi benar. GitHub hanya menyimpan **kode**.
 
-Visual icon generated with Microsoft Copilot.
+Visual icon generated with Microsoft Copilot
